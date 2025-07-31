@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Scroller Game MARCO</title>
+<style>
+    /* Container styles */
+.container {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    flex-wrap: wrap; /* Allows items to wrap on smaller screens */
+}
+
+/* Scrolling notes styles */
+.scrolling-notes {
+    width: 100px;
+    height: 400px;
+    overflow: hidden;
+    position: relative;
+    background-color: #f0f0f0;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Word styles */
+.word {
+    width: 100px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: -20px;
+    animation: scroll linear forwards;
+    animation-duration: var(--scroll-duration, 15s);
+    animation-play-state: paused;
+}
+
+@keyframes scroll {
+    0% { top: -20px; }
+    100% { top: 400px; }
+}
+
+/* Input area styles */
+.input-area {
+    margin-top: 20px;
+    text-align: center;
+}
+
+#textInput {
+    width: 100%;
+    max-width: 200px; /* Limits the maximum width */
+    padding: 10px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Button styles */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+#checkButton {
+    background-color: #007BFF;
+    color: white;
+}
+
+#startButton {
+    background-color: #28a745;
+    color: white;
+}
+
+#retryButton, #nextLevelButton {
+    background-color: #dc3545;
+    color: white;
+    display: none; /* Initially hidden */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+#checkButton:hover, #startButton:hover, #retryButton:hover, #nextLevelButton:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+#checkButton:active, #startButton:active, #retryButton:active, #nextLevelButton:active {
+    transform: scale(1.1);
+}
+
+/* Countdown, score, and level styles */
+#countdown, #score, #level, #final-score {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+#final-score {
+    color: #dc3545;
+}
+
+/* Media Queries for Responsiveness */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .scrolling-notes {
+        width: 80%;
+        height: 300px;
+    }
+
+    .word {
+        width: 80%;
+        top: -20px;
+        animation: scroll linear forwards;
+        animation-duration: var(--scroll-duration, 15s);
+        animation-play-state: paused;
+    }
+
+    #textInput {
+        width: 90%;
+    }
+    
+    button {
+        width: 90%;
+        padding: 10px;
+        margin: 5px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .scrolling-notes {
+        width: 90%;
+        height: 200px;
+    }
+
+    .word {
+        width: 90%;
+        top: -20px;
+        animation: scroll linear forwards;
+        animation-duration: var(--scroll-duration, 15s);
+        animation-play-state: paused;
+    }
+
+    #textInput {
+        width: 100%;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+    }
+    
+    #countdown, #score, #level, #final-score {
+        font-size: 20px;
+    }
+    
+}
+/* Overlay pour flouter la page */
+#overlay {
+    display: none; /* Caché par défaut */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7); /* Fond semi-transparent */
+    backdrop-filter: blur(10px); /* Effet de flou */
+    z-index: 1000; /* Au-dessus de tout */
+}
+
+/* Popup du meilleur score */
+#best-score-popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(45deg, #ffd700, #c5a100);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    animation: popIn 0.5s ease-out;
+}
+
+@keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Texte du meilleur score */
+#best-score-message {
+    font-size: 2em;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+#best-score-display {
+    font-size: 4em;
+    font-weight: bold;
+    color: #e74c3c;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+#enter-message {
+    margin-top: 20px;
+    font-size: 1.2em;
+    color: #2c3e50;
+}
+
+#enter-message strong {
+    color: #e74c3c;
+}
+    
+</style>
+</head>
+<body>
+    <div id="best-score">Meilleur score : 0</div>
+    <div class="container">
+        <div class="scrolling-notes" id="column1"></div>
+        <div class="scrolling-notes" id="column2"></div>
+        <div class="scrolling-notes" id="column3"></div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="textInput" placeholder="Type the word">
+        <button id="checkButton">Check</button>
+        <button id="startButton">Start</button>
+        <button id="retryButton" style="display: none;">Refaire une Partie</button>
+
+    </div>
+    <div id="countdown">Time Left: 180s</div>
+    <div id="score">Score: 0 </div>
+    <div id="level">Level: 1</div>
+    <div id="final-score" style="display: none;"></div>
+  <!--  <audio id="successSound" src="success.mp3"></audio> -->
+<button id="save"><a href="niv.html">Quitter</a></button>
+<div id="overlay">
+    <div id="best-score-popup">
+        <div id="best-score-message">Nouveau meilleur score !</div>
+        <div id="best-score-display">0</div>
+        <div id="enter-message">Appuyez sur <strong>Entrer</strong> pour continuer</div>
+    </div>
+</div>
+</body>
+<script src="js/easy.js"></script>
+<script src="js/zik.js"></script>
+</html>
